@@ -3,25 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8fbf7">
+  <meta name="theme-color" content="#f9faf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141916" media="(prefers-color-scheme: dark)">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="Zählerstände, Stromkosten und Abrechnungszeiträume auf dem eigenen Gerät im Blick behalten.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Stromverbrauch">
   <title>Stromverbrauch</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icons/icon-180.png">
-  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/strom-180.png">
+  <link rel="icon" type="image/png" href="./icons/strom-192.png">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./modell.js"></script>
   <script defer src="./speicher.js"></script>
+  <script defer src="./verlauf.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
   <div class="app">
     <header class="app-header">
       <a class="brand" href="./index.html" aria-label="Stromverbrauch Startseite">
-        <img src="./icons/icon-192.png" width="36" height="36" alt="">
+        <img src="./icons/strom-192.png" width="30" height="30" alt="">
         <span>Stromverbrauch</span>
       </a>
       <button type="button" class="button button-quiet" id="reminder-button">Erinnerung</button>
@@ -43,11 +45,8 @@
       </section>
 
       <section class="periods" id="periods" aria-label="Abrechnungszeiträume" hidden>
-        <div class="section-row">
-          <h2>Abrechnungszeiträume</h2>
-          <button type="button" class="button button-quiet" id="new-period"><span aria-hidden="true">+</span> Neuer Zeitraum</button>
-        </div>
         <div class="period-tabs" id="period-tabs" role="tablist" aria-label="Abrechnungszeitraum wählen"></div>
+        <button type="button" class="button button-quiet" id="new-period" aria-label="Neuer Zeitraum"><span aria-hidden="true">+</span> Zeitraum</button>
       </section>
 
       <div class="dashboard" id="dashboard" role="tabpanel" hidden>
@@ -59,18 +58,73 @@
           <button type="button" class="button button-quiet" id="edit-period">Vertrag</button>
         </div>
 
-        <section class="usage">
-          <div class="section-row">
-            <h2 id="usage-label">Verbrauch bisher</h2>
-            <p class="muted" id="last-reading"></p>
-          </div>
+        <section class="usage" aria-labelledby="usage-label">
+          <h2 id="usage-label">Verbrauch bisher</h2>
           <p class="hero-value"><span id="usage">–</span><span class="hero-unit">kWh</span></p>
+          <p class="muted usage-date" id="last-reading"></p>
           <p class="muted" id="measurement-note" hidden></p>
         </section>
 
-        <section class="monthly">
+        <figure class="annual" id="annual" aria-labelledby="annual-heading" aria-describedby="annual-summary">
+          <div class="section-row annual-header">
+            <h2 id="annual-heading">Jahresverlauf</h2>
+            <span class="muted">kWh</span>
+          </div>
+          <div class="annual-plot">
+            <canvas aria-hidden="true"></canvas>
+            <div class="annual-values" aria-hidden="true">
+              <span data-scale="high"></span>
+              <span data-scale="mid"></span>
+              <span>0</span>
+            </div>
+            <p class="annual-empty muted" data-empty hidden>Der Verlauf erscheint nach zwei Ablesungen.</p>
+            <input class="annual-scrubber" type="range" min="0" max="1" value="0" aria-label="Datum im Jahresverlauf" hidden>
+          </div>
+          <div class="annual-dates" aria-hidden="true"></div>
+          <figcaption class="annual-caption">
+            <p class="sr-only" id="annual-summary"></p>
+            <ul class="annual-key">
+              <li data-key="measured" hidden>Messwerte</li>
+              <li data-key="estimated" hidden>Schätzung</li>
+              <li data-key="forecast" hidden>Prognose</li>
+            </ul>
+            <p class="annual-point" data-point hidden>
+              <strong data-point-value></strong><span class="muted" data-point-date></span>
+            </p>
+          </figcaption>
+        </figure>
+
+        <div class="entry-bar" id="entry-bar" hidden>
+          <button type="button" class="button button-primary" id="add-reading"><span aria-hidden="true">+</span> Zählerstand eintragen</button>
+        </div>
+
+        <section class="overview" aria-labelledby="overview-heading">
+          <h2 id="overview-heading">Abrechnung im Überblick</h2>
+          <dl class="metrics">
+            <div><dt id="cost-label">Kosten bisher</dt><dd id="cost">–</dd></div>
+            <div><dt id="forecast-label">Prognose gesamt</dt><dd id="forecast">–</dd></div>
+          </dl>
+          <div class="balance" id="balance" hidden>
+            <div class="section-row">
+              <h3 id="balance-label"></h3>
+              <strong id="balance-amount"></strong>
+            </div>
+            <p class="muted" id="balance-details"></p>
+          </div>
+          <div class="budget" role="group" aria-label="Verbrauchsziel">
+            <div class="section-row">
+              <span class="muted">Ziel <strong id="budget-amount"></strong></span>
+              <strong id="remaining">–</strong>
+            </div>
+            <div class="budget-track" id="budget-track" role="meter" aria-label="Anteil am Verbrauchsziel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+              <span id="budget-fill"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="monthly" aria-labelledby="monthly-heading">
           <div class="section-row">
-            <h2>Monatsverbrauch</h2>
+            <h2 id="monthly-heading">Monatsverbrauch</h2>
             <span class="muted" id="chart-scale"></span>
           </div>
           <ol class="month-grid" id="month-grid" aria-label="Alle Monate des Abrechnungszeitraums"></ol>
@@ -83,28 +137,6 @@
           </div>
         </section>
 
-        <section class="budget" aria-label="Verbrauchsziel">
-          <div class="section-row">
-            <span class="muted">Ziel <strong id="budget-amount"></strong></span>
-            <strong id="remaining">–</strong>
-          </div>
-          <div class="budget-track" id="budget-track" role="meter" aria-label="Anteil am Verbrauchsziel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
-            <span id="budget-fill"></span>
-          </div>
-        </section>
-
-        <dl class="metrics">
-          <div><dt id="cost-label">Kosten bisher</dt><dd id="cost">–</dd></div>
-          <div><dt id="forecast-label">Prognose gesamt</dt><dd id="forecast">–</dd></div>
-        </dl>
-        <div class="balance" id="balance" hidden>
-          <div class="section-row">
-            <h2 id="balance-label"></h2>
-            <strong id="balance-amount"></strong>
-          </div>
-          <p class="muted" id="balance-details"></p>
-        </div>
-
         <details class="reading-list" id="reading-list">
           <summary>Zählerstände <span class="muted" id="reading-count"></span></summary>
           <p class="muted" id="no-readings">Für diesen Zeitraum liegen noch keine Ablesungen vor.</p>
@@ -116,10 +148,6 @@
         </details>
       </div>
     </main>
-
-    <footer class="entry-bar" id="entry-bar" hidden>
-      <button type="button" class="button button-primary" id="add-reading"><span aria-hidden="true">+</span> Zählerstand eintragen</button>
-    </footer>
   </div>
 
   <dialog class="sheet" id="period-dialog" aria-labelledby="period-dialog-title">
@@ -129,13 +157,13 @@
         <button type="button" class="button button-close" data-close aria-label="Schließen">×</button>
       </header>
       <div class="form-fields">
-        <label class="span-two">Energielieferant <span class="muted">(optional)</span>
+        <label class="span-two"><span>Energielieferant <span class="muted">(optional)</span></span>
           <input name="supplier" type="text" maxlength="120" placeholder="Name des Energielieferanten" autocomplete="off">
         </label>
         <label>Beginn<input name="start" type="date" required></label>
         <label>Ende (letzter Tag)<input name="end" type="date" required></label>
         <label class="span-two">
-          Startzählerstand in kWh <span class="muted">(optional)</span>
+          <span>Startzählerstand in kWh <span class="muted">(optional)</span></span>
           <input name="opening" type="text" inputmode="decimal" placeholder="z. B. 12.000" autocomplete="off">
           <small>Der Stand zu Beginn des Zeitraums steht oft auf der letzten Abrechnung.</small>
         </label>

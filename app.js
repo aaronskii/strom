@@ -11,6 +11,7 @@
   const overview = element("dashboard");
   const tabs = element("period-tabs");
   const monthGrid = element("month-grid");
+  const annualChart = StromVerlauf.mount(element("annual"));
   const periodDialog = element("period-dialog");
   const periodForm = element("period-form");
   const readingDialog = element("reading-dialog");
@@ -282,6 +283,7 @@
       !report.hasOpening ? "Gemessen seit " + shortDate(report.first.date) + ". Ergänze den Startzählerstand im Vertrag, um das Restbudget zu sehen." :
       report.estimated ? estimatedBoundaries + " zeitanteilig geschätzt." : "";
     showText("measurement-note", note);
+    annualChart.show(period, report);
     renderMonths(period, report.months, currentDate);
     renderBudget(period, report);
     renderCost(report);

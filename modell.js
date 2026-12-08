@@ -204,7 +204,7 @@ globalThis.StromModell = (() => {
     const paid = period.installmentCents * period.installments;
     const forecastCost = forecast === null ? null : costFor(forecast, start, endBoundary);
     return {
-      first, last, hasOpening, covered, estimated, complete, used, forecast, forecastCost, paid, readings,
+      first, last, hasOpening, covered, estimated, complete, used, forecast, forecastCost, paid, readings, observations,
       remaining: hasOpening && used !== null ? period.target / 1000 - used : null,
       cost: used === null ? null : costFor(used, first.day, last.day),
       balance: forecastCost === null ? null : paid - forecastCost,
