@@ -8,13 +8,13 @@ Eine installierbare iPhone-Web-App für Stromverbrauch, Kosten und Jahresprognos
 
 ## Über GitHub Pages veröffentlichen
 
-1. Lege die Dateien aus diesem Ordner direkt im Stamm eines GitHub-Repositorys ab. **.nojekyll** und der Ordner **icons** gehören dazu.
+1. Lege die Dateien aus diesem Ordner direkt im Stamm eines GitHub-Repositorys ab. Die drei PNG-Dateien für die App-Symbole gehören auf dieselbe Ebene wie **index.html** und **.nojekyll**.
 2. Wähle im Repository **Settings → Pages → Deploy from a branch** und speichere **main** und **/(root)** als Quelle.
 3. Öffne die veröffentlichte Adresse in Safari auf dem iPhone. Wähle **Teilen → Zum Home-Bildschirm**, aktiviere **Als Web-App öffnen** und füge die App hinzu. Nach dem ersten vollständigen Laden steht die installierte App auch offline bereit.
 
 [GitHub Pages einrichten](https://docs.github.com/de/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [Web-App auf dem iPhone hinzufügen](https://support.apple.com/de-ch/guide/iphone/iphea86e5236/27/ios/27)
 
-Für ein Update lade die neuen App-Dateien in das bestehende Repository und öffne die installierte App nach der Veröffentlichung erneut. Bei gleicher Adresse verwendet sie die bisherigen lokalen Daten. Die neue Symbolgrafik ist für das Hinzufügen zum Home-Bildschirm hinterlegt.
+Für ein Update lade die neuen App-Dateien in das bestehende Repository und öffne die installierte App nach der Veröffentlichung erneut. Bei gleicher Adresse verwendet sie die bisherigen lokalen Daten. Um das veröffentlichte iPhone-Symbol zu prüfen, hänge **strom-180.png** an die Adresse der App an.
 
 ## Ablesen und auswerten
 
